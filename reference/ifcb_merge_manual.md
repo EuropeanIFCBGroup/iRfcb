@@ -73,7 +73,10 @@ ifcb_merge_manual(
 - skip_class:
 
   Character. A vector of class names to skip from the
-  `class2use_file_additions` during the merge process. Default is
+  `class2use_file_additions` during the merge process. Skipped classes
+  are not added to the merged class list, and ROIs annotated with them
+  in the additions files are left unannotated (`NaN`) in the merged
+  files, unless the class also exists in the base set. Default is
   `NULL`.
 
 - quiet:

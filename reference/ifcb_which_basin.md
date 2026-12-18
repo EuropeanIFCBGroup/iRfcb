@@ -34,8 +34,9 @@ ifcb_which_basin(latitudes, longitudes, plot = FALSE, shape_file = NULL)
 
 ## Value
 
-A vector indicating the basin each point belongs to, or a ggplot object
-if `plot = TRUE`.
+A character vector indicating the basin each point belongs to, with `NA`
+for points outside every basin or where a coordinate is missing, or a
+ggplot object if `plot = TRUE`.
 
 ## Details
 

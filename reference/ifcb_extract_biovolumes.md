@@ -159,7 +159,10 @@ ifcb_extract_biovolumes(
 - feature_version:
 
   Optional numeric or character version to filter feature files by (e.g.
-  2 for "\_v2"). Default is NULL (no filtering).
+  2 for "\_v2"). Default is NULL (no filtering). A sample with more than
+  one feature file (e.g. both `_fea_v2.csv` and `_fea_v4.csv`) is an
+  error, since its ROIs would be counted twice; set `feature_version` to
+  select one.
 
 - use_cell_counts:
 

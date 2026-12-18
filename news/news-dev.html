@@ -60,6 +60,35 @@
 <code>.h5</code> classification files are read several times faster, by skipping a full garbage collection per file.</li>
 <li>A damaged or incomplete <code>.h5</code> classification file now stops with an error naming the file and what is wrong with it, instead of a misleading <code>class_labels_auto does not exist</code> or a raw HDF5 error.</li>
 <li>Fixed the scores of single-class <code>.h5</code> classification files being read transposed.</li>
+<li>
+<code><a href="../reference/ifcb_merge_manual.html">ifcb_merge_manual()</a></code> no longer relabels annotations when <code>skip_class</code> is used. Dropping the skipped classes shifted the index of every class after them, so ROIs in the additions files ended up under the wrong class. ROIs annotated with a skipped class are now left unannotated (<code>NaN</code>), unless the class also exists in the base set.</li>
+<li>
+<code><a href="../reference/ifcb_extract_biovolumes.html">ifcb_extract_biovolumes()</a></code> and <code><a href="../reference/ifcb_summarize_biovolumes.html">ifcb_summarize_biovolumes()</a></code> now use <code>class_files</code> when both <code>class_files</code> and <code>custom_images</code>/<code>custom_classes</code> are supplied, as the documentation and the warning have always said. Previously the custom classification was used instead.</li>
+<li>
+<code><a href="../reference/ifcb_get_ferrybox_data.html">ifcb_get_ferrybox_data()</a></code> now returns one row per input timestamp. Repeated timestamps, and timestamps rounding to the same minute, were previously collapsed into a single row, so the result no longer lined up with the input.</li>
+<li>
+<code><a href="../reference/ifcb_summarize_png_metadata.html">ifcb_summarize_png_metadata()</a></code> now joins feature files of any version. Only <code>_fea_v2.csv</code> files were matched, so features from <code>_fea_v4.csv</code> or <code>_features_v4.csv</code> files were returned as <code>NA</code>.</li>
+<li>
+<code><a href="../reference/ifcb_download_dashboard_data.html">ifcb_download_dashboard_data()</a></code> now retries a failed download once per attempt. A single failure in a batch previously used up several attempts at once, and slept between each, so <code>max_retries</code> was rarely honoured.</li>
+<li>
+<code><a href="../reference/ifcb_psd.html">ifcb_psd()</a></code> now runs with its default arguments. Flag thresholds left at <code>NULL</code> were passed on to Python, where the comparison failed, and <code>plot_folder</code> failed when no sample was flagged.</li>
+<li>
+<code><a href="../reference/ifcb_annotate_batch.html">ifcb_annotate_batch()</a></code> now creates manual files for new samples when <code>manual_output</code> differs from <code>manual_folder</code>, and updates files found in subfolders with <code>manual_recursive = TRUE</code>. Both previously stopped with “Manual file not found”.</li>
+<li>
+<code><a href="../reference/ifcb_read_summary.html">ifcb_read_summary()</a></code> no longer depends on <code>use_python</code> for the orientation of the class matrices. <code>use_python = TRUE</code> failed when the file was read by the native reader after all, for a summary supplied as a list, for a summary holding several samples, and with <code>biovolume = TRUE</code>.</li>
+<li>
+<code><a href="../reference/ifcb_volume_analyzed.html">ifcb_volume_analyzed()</a></code> now accepts URLs to <code>.hdr</code> files, as documented. They were rejected as missing files.</li>
+<li>
+<code><a href="../reference/ifcb_summarize_png_counts.html">ifcb_summarize_png_counts()</a></code> no longer fails when only some samples have a header file in <code>hdr_folder</code>, or when a class folder holds no images. The <code>time</code> column is now an <code>hms</code> value whether or not <code>hdr_folder</code> is supplied; with <code>hdr_folder</code> it used to be a character string.</li>
+<li>
+<code><a href="../reference/ifcb_zip_matlab.html">ifcb_zip_matlab()</a></code> now includes <code>MANIFEST.txt</code> in the archive when no <code>readme_file</code> is supplied.</li>
+<li>
+<code><a href="../reference/ifcb_zip_matlab.html">ifcb_zip_matlab()</a></code>, <code><a href="../reference/ifcb_zip_pngs.html">ifcb_zip_pngs()</a></code>, <code><a href="../reference/ifcb_zip_images_by_class.html">ifcb_zip_images_by_class()</a></code> and <code><a href="../reference/split_large_zip.html">split_large_zip()</a></code> now stage their files in a folder of their own, removed when the function exits. They used fixed folders in the session temporary directory, so files left behind by a failed run could end up in the next archive.</li>
+<li>An empty <code>.adc</code> file, as written for a sample that never triggered, is now read as a sample without ROIs instead of stopping with “no lines available in input”. <code><a href="../reference/ifcb_volume_analyzed.html">ifcb_volume_analyzed()</a></code> falls back to the header values, as the MATLAB reference does, so <code><a href="../reference/ifcb_qc_sample.html">ifcb_qc_sample()</a></code> now reports and checks a volume for such a sample instead of leaving <code>volume_ok</code> as <code>NA</code>. <code><a href="../reference/ifcb_annotate_batch.html">ifcb_annotate_batch()</a></code> skips the sample with a warning and <code>ifcb_download_dashboard_data(convert_adc = TRUE)</code> leaves the file alone.</li>
+<li>
+<code><a href="../reference/ifcb_extract_biovolumes.html">ifcb_extract_biovolumes()</a></code> and <code><a href="../reference/ifcb_summarize_biovolumes.html">ifcb_summarize_biovolumes()</a></code> now stop when a sample has more than one feature file, such as both <code>_fea_v2.csv</code> and <code>_fea_v4.csv</code>, instead of counting its ROIs twice. Set <code>feature_version</code> to select one.</li>
+<li>
+<code><a href="../reference/ifcb_is_in_basin.html">ifcb_is_in_basin()</a></code> and <code><a href="../reference/ifcb_which_basin.html">ifcb_which_basin()</a></code> now return <code>NA</code> for points with a missing latitude or longitude instead of stopping, like <code><a href="../reference/ifcb_is_near_land.html">ifcb_is_near_land()</a></code>.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -168,14 +168,18 @@ cannot be evaluated for a given sample is reported as `NA` and treated
 as *not applicable*: it does not fail `qc_pass`. This matters for legacy
 IFCB headers, which omit the post-run `roiCount` summary field (so
 `roi_count_match` is `NA`); such samples can still pass on the checks
-that do apply. It also applies to a sample that never triggered, where
-no volume can be computed and `volume_ok` is `NA` rather than `FALSE`
-(`is_empty` reports the condition instead). A sample whose analyzed
-volume comes out as exactly `0` is a different case and does fail: that
-is a computed answer saying the instrument ran and analyzed no water,
-rather than a check that could not be run. Only a check that actually
-evaluates to `FALSE` fails the sample. `files_complete` is always
-`TRUE`/`FALSE` (never `NA`) and so always counts.
+that do apply. It also applies to an empty sample for which no volume
+can be derived, where `volume_ok` is `NA` rather than `FALSE`
+(`is_empty` reports the condition instead). A sample that never
+triggered has an empty `.adc` file, so its volume is taken from the run
+and inhibit times in the header, as
+[`ifcb_volume_analyzed()`](https://europeanifcbgroup.github.io/iRfcb/reference/ifcb_volume_analyzed.md)
+does, and is checked like any other. A sample whose analyzed volume
+comes out as exactly `0` is a different case and does fail: that is a
+computed answer saying the instrument ran and analyzed no water, rather
+than a check that could not be run. Only a check that actually evaluates
+to `FALSE` fails the sample. `files_complete` is always `TRUE`/`FALSE`
+(never `NA`) and so always counts.
 
 ## References
 

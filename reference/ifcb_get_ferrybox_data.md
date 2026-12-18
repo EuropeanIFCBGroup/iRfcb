@@ -67,9 +67,10 @@ ifcb_get_ferrybox_data(
 
 ## Value
 
-A data frame containing the input timestamps and corresponding data for
-the specified parameters. Columns include 'timestamp', 'gpsLatitude',
-'gpsLongitude' (if applicable), and the specified parameters.
+A data frame with one row per input timestamp, in the order supplied,
+and the corresponding data for the specified parameters. Columns include
+'timestamp', 'gpsLatitude', 'gpsLongitude' (if applicable), and the
+specified parameters.
 
 ## Details
 

@@ -193,7 +193,9 @@ class without any threshold applied.</p></dd>
 
 
 <dt id="arg-feature-version">feature_version<a class="anchor" aria-label="anchor" href="#arg-feature-version"></a></dt>
-<dd><p>Optional numeric or character version to filter feature files by (e.g. 2 for "_v2"). Default is NULL (no filtering).</p></dd>
+<dd><p>Optional numeric or character version to filter feature files by (e.g. 2 for "_v2"). Default is NULL (no filtering).
+A sample with more than one feature file (e.g. both <code>_fea_v2.csv</code> and <code>_fea_v4.csv</code>) is an error, since its ROIs would be counted twice;
+set <code>feature_version</code> to select one.</p></dd>
 
 
 <dt id="arg-use-cell-counts">use_cell_counts<a class="anchor" aria-label="anchor" href="#arg-use-cell-counts"></a></dt>

@@ -34,7 +34,8 @@ ifcb_is_in_basin(latitudes, longitudes, plot = FALSE, shape_file = NULL)
 ## Value
 
 A logical vector indicating whether each point is within the specified
-sea basin, or a plot with the points and basins if `plot = TRUE`.
+sea basin, with `NA` for points where a coordinate is missing, or a plot
+with the points and basins if `plot = TRUE`.
 
 ## Details
 

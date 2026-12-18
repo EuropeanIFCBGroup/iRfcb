@@ -243,7 +243,7 @@ head(png_per_sample)
     ## 5 D2022071… IFCB134     Alexandri…        2 42, 164              NA           NA
     ## 6 D2022071… IFCB134     Strombidi…        2 34, 79               NA           NA
     ## # ℹ 6 more variables: timestamp <dttm>, date <date>, year <dbl>, month <dbl>,
-    ## #   day <int>, time <chr>
+    ## #   day <int>, time <time>
 
 ``` r
 

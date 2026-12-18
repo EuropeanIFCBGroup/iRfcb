@@ -115,7 +115,9 @@ If <code>NULL</code>, the merged file will be stored in the same directory as <c
 
 
 <dt id="arg-skip-class">skip_class<a class="anchor" aria-label="anchor" href="#arg-skip-class"></a></dt>
-<dd><p>Character. A vector of class names to skip from the <code>class2use_file_additions</code> during the merge process. Default is <code>NULL</code>.</p></dd>
+<dd><p>Character. A vector of class names to skip from the <code>class2use_file_additions</code> during the merge process.
+Skipped classes are not added to the merged class list, and ROIs annotated with them in the additions files are left
+unannotated (<code>NaN</code>) in the merged files, unless the class also exists in the base set. Default is <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
