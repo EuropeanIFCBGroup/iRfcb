@@ -70,5 +70,5 @@ Note: This package includes code from https://github.com/kudelalab/PSD by
     kudelalab licensed under the MIT License.
 Roxygen: list(markdown = TRUE)
 Config/Needs/website: rmarkdown
-VignetteBuilder: knitr
+VignetteBuilder: knitr, rmarkdown
 Config/roxygen2/version: 8.0.0
