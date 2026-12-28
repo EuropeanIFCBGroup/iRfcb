@@ -6,6 +6,7 @@ test_that("ifcb_classify_sample errors when roi_file does not exist", {
 })
 
 test_that("ifcb_classify_sample returns empty data frame when no PNGs extracted", {
+  skip_if_not_installed("mockery")
   # Create a fake ROI file so the file.exists check passes
   fake_roi <- tempfile(fileext = ".roi")
   file.create(fake_roi)
@@ -25,6 +26,7 @@ test_that("ifcb_classify_sample returns empty data frame when no PNGs extracted"
 })
 
 test_that("ifcb_classify_sample strips trailing slashes from gradio_url", {
+  skip_if_not_installed("mockery")
   fake_roi <- tempfile(fileext = ".roi")
   file.create(fake_roi)
   on.exit(unlink(fake_roi), add = TRUE)
@@ -58,6 +60,7 @@ test_that("ifcb_classify_sample strips trailing slashes from gradio_url", {
 })
 
 test_that("ifcb_classify_sample passes arguments to ifcb_classify_images", {
+  skip_if_not_installed("mockery")
   fake_roi <- tempfile(fileext = ".roi")
   file.create(fake_roi)
   on.exit(unlink(fake_roi), add = TRUE)

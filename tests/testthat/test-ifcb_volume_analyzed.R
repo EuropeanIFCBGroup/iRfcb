@@ -47,6 +47,7 @@ test_that("ifcb_volume_analyzed works with multiple files", {
 unlink(exdir)
 
 test_that("ifcb_volume_analyzed accepts a URL to a header file", {
+  skip_if_not_installed("mockery")
   # ifcb_get_runtime() reads URLs, but the local file check used to reject them
   mockery::stub(ifcb_volume_analyzed, "ifcb_get_runtime",
                 list(runtime = 1200, inhibittime = 120))
@@ -58,6 +59,7 @@ test_that("ifcb_volume_analyzed accepts a URL to a header file", {
 })
 
 test_that("ifcb_volume_analyzed looks up the ADC next to a URL header", {
+  skip_if_not_installed("mockery")
   requested <- NULL
   mockery::stub(ifcb_volume_analyzed, "ifcb_get_runtime",
                 list(runtime = 1200, inhibittime = 120))

@@ -18,6 +18,7 @@ test_that("ifcb_is_diatom correctly identifies diatoms", {
 })
 
 test_that("ifcb_match_taxa_names retries and fails after max_retries", {
+  skip_if_not_installed("mockery")
   # Check for internet connection and skip the test if offline
   skip_if_offline()
   skip_on_cran()

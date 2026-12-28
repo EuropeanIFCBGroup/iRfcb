@@ -30,7 +30,7 @@ You can install the package from CRAN using:
 install.packages("iRfcb")
 ```
 
-Load the `iRfcb` and `dplyr` libraries:
+Load the `iRfcb` library:
 ```{r}
 library(iRfcb)
 ```
@@ -259,7 +259,7 @@ ifcb_save_classification(
 # Creates: output/D20230314T001205_IFCB134.csv
 ```
 
-The output file contains `output_scores` (N x C matrix), `class_labels`, `roi_numbers`, per-class `thresholds`, and `class_labels_above_threshold`.
+The HDF5 file contains `output_scores` (N x C matrix), `class_labels`, `roi_numbers`, `classifier_name`, per-class `thresholds`, and the class of each image with (`class_name`) and without (`class_name_auto`) the thresholds applied. The contents of the other formats are described in `?ifcb_save_classification`.
 
 ## Taxonomical Data
 
@@ -288,7 +288,7 @@ print(worms_records)
 This function takes a list of taxa names, cleans them, retrieves their corresponding classification records from WoRMS, and checks if they belong to the specified diatom class. The function only uses the first name (genus name) of each taxa for classification. This function can be useful for converting biovolumes to carbon according to Menden-Deuer and Lessard (2000). See `vol2C_diatom()`, `vol2C_lgdiatom()`, and `vol2C_nondiatom()` for the carbon conversions; `ifcb_extract_biovolumes()` and `ifcb_summarize_biovolumes()` use these internally and let you choose the diatom relationship via the `diatom_equation` argument.
 
 ```{r}
-# Read class2use file and select five taxa
+# Read class2use file and select six taxa
 class2use <- ifcb_get_mat_variable("data/config/class2use.mat")[10:15]
 
 # Create a dataframe with class name and result from `ifcb_is_diatom`

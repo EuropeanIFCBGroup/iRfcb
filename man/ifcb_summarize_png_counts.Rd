@@ -21,8 +21,8 @@ ifcb_summarize_png_counts(
 \item{verbose}{A logical indicating whether to print progress messages. Default is TRUE.}
 }
 \value{
-If sum_level is "sample", returns a data frame with columns: \code{sample}, \code{ifcb_number}, \code{class_name}, \code{n_images}, \code{gpsLatitude}, \code{gpsLongitude}, \code{timestamp}, \code{year}, \code{month}, \code{day}, \code{time}, \code{roi_numbers}.
-If sum_level is "class", returns a data frame with columns: \code{class_name}, \code{n_images.}
+If sum_level is "sample", returns a data frame with columns: \code{sample}, \code{ifcb_number}, \code{class_name}, \code{n_images}, \code{roi_numbers}, \code{gpsLatitude}, \code{gpsLongitude}, \code{timestamp}, \code{date}, \code{year}, \code{month}, \code{day}, \code{time}.
+If sum_level is "class", returns a data frame with columns: \code{class_name}, \code{n_images}.
 }
 \description{
 This function summarizes the number of images per class for each sample and timestamps,

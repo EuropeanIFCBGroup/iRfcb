@@ -146,7 +146,7 @@ test_that("ifcb_download_dashboard_data handles errors gracefully", {
 
   # Download hdr data and expect error
   expect_warning(ifcb_download_dashboard_data(
-    dashboard_url = "https://nodashboard.com",
+    dashboard_url = "https://example.invalid",
     samples = "IFCB1_2014_188_222013",
     file_types = "hdr",
     dest_dir = dest_dir,
@@ -162,6 +162,7 @@ test_that("ifcb_download_dashboard_data handles errors gracefully", {
 })
 
 test_that("ifcb_download_dashboard_data retries a failed chunk once per attempt", {
+  skip_if_not_installed("mockery")
   dest_dir <- tempfile("ifcb_download_retry")
   on.exit(unlink(dest_dir, recursive = TRUE), add = TRUE)
 
@@ -174,7 +175,9 @@ test_that("ifcb_download_dashboard_data retries a failed chunk once per attempt"
     status <- rep(200L, length(urls))
     if (length(calls) == 1) status[3] <- 500L
     file.create(destfiles)
-    dplyr::tibble(success = status == 200L, status_code = status, url = urls,
+    # `url` is the address after a redirect, not the one requested
+    dplyr::tibble(success = status == 200L, status_code = status,
+                  url = sub("example.org", "redirected.example.org", urls),
                   destfile = destfiles,
                   headers = rep(list(character(0)), length(urls)))
   }
@@ -197,6 +200,7 @@ test_that("ifcb_download_dashboard_data retries a failed chunk once per attempt"
 })
 
 test_that("convert_adc leaves an empty ADC file alone", {
+  skip_if_not_installed("mockery")
   dest_dir <- tempfile("dashboard_empty_adc_")
   dir.create(dest_dir)
   on.exit(unlink(dest_dir, recursive = TRUE), add = TRUE)

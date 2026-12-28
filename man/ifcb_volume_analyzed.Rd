@@ -9,7 +9,8 @@ ifcb_volume_analyzed(hdr_file, hdrOnly_flag = FALSE, flowrate = 0.25)
 \arguments{
 \item{hdr_file}{A character vector specifying the path(s) to one or more .hdr files or URLs.}
 
-\item{hdrOnly_flag}{An optional flag indicating whether to skip ADC file estimation (default is FALSE).}
+\item{hdrOnly_flag}{An optional flag indicating whether to skip ADC file estimation (default is FALSE).
+The header values are also used when the ADC file is empty, as for a sample that never triggered.}
 
 \item{flowrate}{Milliliters per minute for syringe pump (default is 0.25).}
 }

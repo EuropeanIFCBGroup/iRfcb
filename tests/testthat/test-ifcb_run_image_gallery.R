@@ -1,4 +1,5 @@
 test_that("ifcb_run_image_gallery launches the Shiny app", {
+  skip_if_not_installed("mockery")
   # Mock shiny::runApp to avoid launching the actual app
   mock_runApp <- mockery::mock()
 

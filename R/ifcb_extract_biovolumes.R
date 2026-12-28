@@ -19,13 +19,6 @@ utils::globalVariables(c("biovolume", "roi", "roi_number", "Biovolume", "cell_co
 #'        These filenames should match the `roi_number` assignment in the `feature_files` and can be
 #'        used as a substitute for classification files.
 #' @param custom_classes (Optional) A character vector of corresponding class labels for `custom_images`.
-#' @param custom_cell_counts (Optional) An integer vector of raw per-ROI chain counts
-#'        corresponding to `custom_images` by position, as produced by the diatom chain
-#'        counter (the `cell_count` data in `.mat`/`.h5`/`.csv` classification files).
-#'        Sentinel values (`-1` for ROIs the counter skipped, `0` where it found no
-#'        cells) and `NA` (no chain-count data for that ROI) are allowed and resolved
-#'        exactly as when reading `class_files`; see `single_cell_values`. Requires
-#'        `use_cell_counts = TRUE`. Default: NULL.
 #' @param class2use_file (Optional) A character string specifying the path to the file containing the `class2use` variable. Only required for manual results (default: NULL).
 #' @param micron_factor Conversion factor from microns per pixel (default: 1/3.4).
 #' @param diatom_class A character vector specifying diatom class names in WoRMS. Default: `"Bacillariophyceae"`.
@@ -91,6 +84,13 @@ utils::globalVariables(c("biovolume", "roi", "roi_number", "Biovolume", "cell_co
 #'    Use \code{class_files} instead.
 #' @param mat_recursive `r lifecycle::badge("deprecated")`
 #'    Use \code{class_recursive} instead.
+#' @param custom_cell_counts (Optional) An integer vector of raw per-ROI chain counts
+#'        corresponding to `custom_images` by position, as produced by the diatom chain
+#'        counter (the `cell_count` data in `.mat`/`.h5`/`.csv` classification files).
+#'        Sentinel values (`-1` for ROIs the counter skipped, `0` where it found no
+#'        cells) and `NA` (no chain-count data for that ROI) are allowed and resolved
+#'        exactly as when reading `class_files`; see `single_cell_values`. Requires
+#'        `use_cell_counts = TRUE`. Default: NULL.
 #'
 #' @return A data frame containing:
 #' - `sample`: The sample name.
@@ -105,9 +105,9 @@ utils::globalVariables(c("biovolume", "roi", "roi_number", "Biovolume", "cell_co
 #' @details
 #' - **Classification Data Handling:**
 #'   - If `class_files` is provided, the function reads class annotations from `.mat`, `.h5`, or `.csv` files.
-#'   - If `custom_images` and `custom_classes` are supplied, they override classification file data (e.g. data from a CNN model).
+#'   - If `custom_images` and `custom_classes` are supplied, they are used in place of classification files (e.g. results from a CNN model).
 #'     Chain counts can then be supplied per image via `custom_cell_counts` to use `use_cell_counts = TRUE`.
-#'   - If both `class_files` and `custom_images/custom_classes` are given, `class_files` takes precedence.
+#'   - If both `class_files` and `custom_images/custom_classes` are given, `class_files` takes precedence and the custom classification is ignored, with a warning.
 #'
 #' - **MAT File Processing:**
 #'   - If `use_python = TRUE`, the function reads `.mat` files using `ifcb_read_mat()` (requires Python + `SciPy`).
@@ -161,7 +161,6 @@ utils::globalVariables(c("biovolume", "roi", "roi_number", "Biovolume", "cell_co
 #'
 #' @seealso \code{\link{ifcb_read_features}} \code{\link{ifcb_is_diatom}} \code{\link{ifcb_summarize_cell_counts}} \url{https://github.com/nodc-sweden/ifcb-pytorch-classify} \url{https://www.marinespecies.org/}
 ifcb_extract_biovolumes <- function(feature_files, class_files = NULL, custom_images = NULL, custom_classes = NULL,
-                                    custom_cell_counts = NULL,
                                     class2use_file = NULL, micron_factor = 1 / 3.4,
                                     diatom_class = "Bacillariophyceae", diatom_include = NULL, marine_only = FALSE,
                                     diatom_equation = c("large", "all", "auto"),
@@ -170,7 +169,8 @@ ifcb_extract_biovolumes <- function(feature_files, class_files = NULL, custom_im
                                     feature_version = NULL, use_cell_counts = FALSE,
                                     single_cell_values = c(-1, 0), carbon_conversion = c("roi", "cell"),
                                     use_python = FALSE, verbose = TRUE,
-                                    mat_folder = deprecated(), mat_files = deprecated(), mat_recursive = deprecated()) {
+                                    mat_folder = deprecated(), mat_files = deprecated(), mat_recursive = deprecated(),
+                                    custom_cell_counts = NULL) {
 
   diatom_equation <- match.arg(diatom_equation)
   carbon_conversion <- match.arg(carbon_conversion)
@@ -332,17 +332,9 @@ ifcb_extract_biovolumes <- function(feature_files, class_files = NULL, custom_im
     cli_abort("No feature data files found.")
   }
 
-  # Guard against one sample having more than one feature file (e.g. both a
-  # `_fea_v2.csv` and a `_fea_v4.csv`). Every file is read, so that sample's
-  # ROIs would be counted twice.
-  feature_samples <- feature_sample_name(names(features), multiblob)
-  dup_samples <- unique(feature_samples[duplicated(feature_samples)])
-  if (length(dup_samples) > 0) {
-    cli_abort(c(
-      "{length(dup_samples)} sample{?s} ha{?s/ve} more than one feature file: {.val {dup_samples}}.",
-      "i" = "Use {.arg feature_version} to select a single feature version and avoid double-counting."
-    ))
-  }
+  # Every file is read, so a sample with two feature files would have its ROIs
+  # counted twice
+  check_duplicate_feature_files(names(features), multiblob)
 
   data_list <- vector("list", length(features))
   idx <- 1
@@ -659,4 +651,18 @@ ifcb_extract_biovolumes <- function(feature_files, class_files = NULL, custom_im
 feature_sample_name <- function(file_name, multiblob = FALSE) {
   pattern <- if (multiblob) "_multiblob_v\\d+.csv" else "_fe[a-z]*_v\\d+\\.csv"
   str_replace(file_name, pattern, "")
+}
+
+# Stop if a sample has more than one feature file, e.g. both a `_fea_v2.csv` and
+# a `_fea_v4.csv`. `file_names` are the names returned by ifcb_read_features().
+check_duplicate_feature_files <- function(file_names, multiblob = FALSE) {
+  feature_samples <- feature_sample_name(file_names, multiblob)
+  dup_samples <- unique(feature_samples[duplicated(feature_samples)])
+
+  if (length(dup_samples) > 0) {
+    cli_abort(c(
+      "{length(dup_samples)} sample{?s} ha{?s/ve} more than one feature file: {.val {dup_samples}}.",
+      "i" = "Use {.arg feature_version} to select a single feature version, or keep only one copy of each file."
+    ), call = parent.frame())
+  }
 }

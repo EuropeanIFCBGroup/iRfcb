@@ -27,8 +27,8 @@ stat_mode <- function(x) {
 #'   \item \strong{runtime}: A numeric vector of runtime values extracted from ADC files.
 #' }
 #' A value is `NA` when it cannot be derived from the file, for example when
-#' the ADC lacks the run/inhibit time columns (with a warning) or records no
-#' nonzero inhibit time, matching the `NaN` the MATLAB reference returns in
+#' the ADC is empty, lacks the run/inhibit time columns (with a warning) or
+#' records no nonzero inhibit time, matching the `NaN` the MATLAB reference returns in
 #' those cases.
 #'
 #' @export
@@ -76,7 +76,10 @@ ifcb_volume_analyzed_from_adc <- function(adc_file) {
   # thresholds below are carried over verbatim from that reference implementation.
   for (count in seq_along(adc_file)) {
     if (startsWith(adc_file[[count]], 'http')) {
-      adc <- read.csv(adc_file[[count]], header = FALSE)
+      # read.csv() rejects an empty file, as written for a sample that never
+      # triggered
+      adc_lines <- readLines(adc_file[[count]], warn = FALSE)
+      adc <- if (length(adc_lines) == 0) data.frame() else read.csv(text = adc_lines, header = FALSE)
     } else {
       adc <- read_adc_columns(adc_file[[count]])
     }

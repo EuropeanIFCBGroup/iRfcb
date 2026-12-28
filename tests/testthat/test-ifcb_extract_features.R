@@ -90,6 +90,7 @@ test_that("ifcb_extract_features errors on missing data_folder", {
 })
 
 test_that("ifcb_extract_features aborts when Python is unavailable", {
+  skip_if_not_installed("mockery")
   mockery::stub(ifcb_extract_features, "reticulate::py_available", FALSE)
   expect_error(
     ifcb_extract_features(tempdir(), tempfile(), tempfile()),
@@ -98,6 +99,7 @@ test_that("ifcb_extract_features aborts when Python is unavailable", {
 })
 
 test_that("ifcb_extract_features aborts when ifcb-features module cannot be imported", {
+  skip_if_not_installed("mockery")
   mockery::stub(ifcb_extract_features, "reticulate::py_available", TRUE)
   mockery::stub(ifcb_extract_features, "reticulate::import", function(mod, ...) {
     stop(paste("No module named", shQuote(mod)))

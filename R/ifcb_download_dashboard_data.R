@@ -310,17 +310,19 @@ ifcb_download_dashboard_data <- function(dashboard_url,
 
         }
 
-        # Check if all downloads were successful, once per attempt
-        bad_files <- dplyr::filter(res, !status_code == 200)
+        # Check if all downloads were successful, once per attempt. The results
+        # come in the order of the request, and are matched by position: `url`
+        # is the address after any redirect, not the one requested.
+        failed <- !(res$status_code %in% 200)
 
-        if (nrow(bad_files) == 0) {
+        if (!any(failed)) {
           success <- TRUE
         } else {
           # Retry only the files that failed
-          chunk <- dplyr::filter(chunk, file_url %in% bad_files$url)
+          chunk <- chunk[failed, ]
 
           # Remove partial downloads
-          unlink(bad_files$destfile)
+          unlink(res$destfile[failed])
 
           attempt <- attempt + 1
 
@@ -330,8 +332,8 @@ ifcb_download_dashboard_data <- function(dashboard_url,
       }
 
       # Check for failed downloads
-      if (any(!res$status_code == 200, na.rm = TRUE)) {
-        failed_urls <- res$url[!res$status_code == 200]
+      if (!success) {
+        failed_urls <- chunk$file_url
         cli_warn(c(
           "Some downloads failed:",
           "x" = "{.url {failed_urls}}",

@@ -18,7 +18,7 @@ utils::globalVariables(c("files_complete", "roi_count_match", "roi_data_complete
 #' @details
 #' The checks build directly on the package's existing readers
 #' ([ifcb_read_hdr_data()], `read_adc_columns()`, [ifcb_volume_analyzed()])
-#' cover four areas:
+#' and cover six areas:
 #'
 #' \describe{
 #'   \item{Triplet completeness}{Whether all of `.hdr`, `.adc`, and `.roi` are
@@ -47,7 +47,7 @@ utils::globalVariables(c("files_complete", "roi_count_match", "roi_data_complete
 #'     ADC's last trigger points to corrupted or truncated header metadata; a
 #'     run that legitimately continued past the last trigger (header run time
 #'     longer than the ADC's) is normal for sparse samples and is not flagged.}
-#'     \item{Flow / volume sanity}{The analyzed volume from
+#'   \item{Flow / volume sanity}{The analyzed volume from
 #'     [ifcb_volume_analyzed()] must be positive and not exceed the syringe
 #'     sample volume (`volume_ok`). The ceiling is taken from the header's
 #'     `SyringeSampleVolume` (reported as `syringe_ml`, e.g. 5 mL for a standard
@@ -91,7 +91,7 @@ utils::globalVariables(c("files_complete", "roi_count_match", "roi_data_complete
 #'   When `data_folder` is supplied, bare sample names are resolved against it.
 #' @param data_folder Optional directory in which to locate the triplet files
 #'   when `sample` is given as bare sample names. Searched recursively.
-#' @param max_ml Optional fixed upper bound (in millilitres) for a plausible
+#' @param max_ml Optional fixed upper bound (in milliliters) for a plausible
 #'   analyzed volume, applied to every sample. Default `NULL` derives the ceiling
 #'   per sample from the header syringe volume (`SyringeSampleVolume`, falling
 #'   back to `syringeSize`, then the 5 mL IFCB standard when neither is present
@@ -115,7 +115,7 @@ utils::globalVariables(c("files_complete", "roi_count_match", "roi_data_complete
 #'   the instrument) for the header's `temperature`. Samples above it are
 #'   flagged in the advisory `temperature_high` column. Default `NULL` disables
 #'   the check.
-#' @param flowrate Syringe flow rate (millilitres per minute) passed to
+#' @param flowrate Syringe flow rate (milliliters per minute) passed to
 #'   [ifcb_volume_analyzed()]. Default `0.25`.
 #'
 #' @return A tibble with one row per sample containing the resolved file paths,
@@ -148,7 +148,7 @@ ifcb_qc_sample <- function(sample,
 
   if (!is.null(max_ml) && (!is.numeric(max_ml) || length(max_ml) != 1 ||
                            is.na(max_ml) || max_ml <= 0)) {
-    cli_abort("{.arg max_ml} must be a single positive number (millilitres), or {.code NULL} to use the header syringe volume.")
+    cli_abort("{.arg max_ml} must be a single positive number (milliliters), or {.code NULL} to use the header syringe volume.")
   }
   if (!is.numeric(volume_tolerance) || length(volume_tolerance) != 1 ||
       is.na(volume_tolerance) || volume_tolerance < 0) {

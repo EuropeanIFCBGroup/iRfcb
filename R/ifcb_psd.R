@@ -293,17 +293,18 @@ ifcb_psd <- function(feature_folder, hdr_folder, bins = NULL, save_data = FALSE,
 }
 
 # Flag thresholds for the Python `save_data()` and `get_flags()` methods, as a
-# named list holding only the thresholds that were set.
+# named list holding only the thresholds that were set. They are not rounded:
+# the second `incomplete` value is in mL, where decimals matter.
 psd_flag_args <- function(beads = NULL, bubbles = NULL, incomplete = NULL,
                           missing_cells = NULL, biomass = NULL, bloom = NULL,
                           humidity = NULL) {
   args <- list(
     beads = if (!is.null(beads)) as.numeric(beads),
-    bubbles = if (!is.null(bubbles)) as.integer(bubbles),
-    incomplete = if (!is.null(incomplete)) as.integer(incomplete),
+    bubbles = if (!is.null(bubbles)) as.numeric(bubbles),
+    incomplete = if (!is.null(incomplete)) as.numeric(incomplete),
     missing_cells = missing_cells,
-    biomass = if (!is.null(biomass)) as.integer(biomass),
-    bloom = if (!is.null(bloom)) as.integer(bloom),
+    biomass = if (!is.null(biomass)) as.numeric(biomass),
+    bloom = if (!is.null(bloom)) as.numeric(bloom),
     humidity = humidity
   )
 

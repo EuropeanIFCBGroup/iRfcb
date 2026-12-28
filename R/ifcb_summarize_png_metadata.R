@@ -7,6 +7,8 @@
 #' @param png_folder Character. The file path to the folder containing the PNG images.
 #' @param feature_folder Character. The file path to the folder containing the feature files (optional).
 #' @param feature_version Optional numeric or character version to filter feature files by (e.g. 2 for "_v2"). Default is NULL (no filtering).
+#'   A sample with more than one feature file (e.g. both `_fea_v2.csv` and `_fea_v4.csv`) is an error, since its images would be returned twice;
+#'   set `feature_version` to select one.
 #' @param hdr_folder Character. The file path to the folder containing the header files (optional).
 #'
 #' @return A dataframe that joins image data, header data, and feature data based on the sample and roi number.
@@ -71,6 +73,10 @@ ifcb_summarize_png_metadata <- function(png_folder, feature_folder = NULL, featu
       feature_file_names <- sub("(^[^_]+_[^_]+)_.*", "\\1", feature_file_names)
       feature_files_selected <- feature_files[sapply(feature_file_names, function(file_name) any(grepl(file_name, samples)))]
       features <- ifcb_read_features(feature_files_selected, multiblob = FALSE, feature_version = feature_version, verbose = FALSE)
+
+      # Every file is joined, so a sample with two feature files would have its
+      # images returned twice
+      check_duplicate_feature_files(names(features))
 
       # Combine all features into a single dataframe
       features_df <- bind_rows(lapply(names(features), function(sample_name) {

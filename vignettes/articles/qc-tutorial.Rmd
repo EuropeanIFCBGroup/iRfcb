@@ -110,7 +110,7 @@ qc <- ifcb_qc_sample("data/data/2023")
 qc[, c("sample", "n_rois", "hdr_roi_count", "ml_analyzed", "syringe_ml", "qc_pass")]
 ```
 
-The overall `qc_pass` column summarizes five integrity checks: the triplet is complete, the number of imaged ROIs matches the header `roiCount`, the `.roi` file is not truncated, the header and ADC agree on the run time, and the analyzed volume is sane (by default bounded by the header `SyringeSampleVolume`, reported as `syringe_ml`). To keep only the samples that pass:
+The overall `qc_pass` column summarizes six integrity checks: the triplet is complete, the number of imaged ROIs matches the header `roiCount`, the `.roi` file is not truncated, all ROI dimensions can be read, the header and ADC agree on the run time, and the analyzed volume is sane (by default bounded by the header `SyringeSampleVolume`, reported as `syringe_ml`). To keep only the samples that pass:
 
 ```{r, eval=FALSE}
 # Keep clean, non-bead samples for downstream analysis
@@ -133,7 +133,7 @@ For a deeper, statistical quality check based on the particle size distribution,
 
 ## Particle Size Distribution
 
-IFCB data can be quality controlled by analyzing the particle size distribution (PSD) (Hayashi et al. 2025). `iRfcb` uses the code available at [https://github.com/kudelalab/PSD](https://github.com/kudelalab/PSD), which is efficient in detecting samples with bubbles, beads, incomplete runs etc. The PSD analysis operates on the feature files (`<bin>_features_v4.csv`) supplied via `feature_folder`. If you have not yet generated these features, they can be computed from raw data in R with `ifcb_extract_features()` (see `vignette("introduction")`). Before running the PSD quality check, ensure the necessary Python environment is set up and activated:
+IFCB data can be quality controlled by analyzing the particle size distribution (PSD) (Hayashi et al. 2025). `iRfcb` uses the code available at [https://github.com/kudelalab/PSD](https://github.com/kudelalab/PSD), which is efficient in detecting samples with bubbles, beads, incomplete runs etc. The PSD analysis reads feature files named `<bin>_fea_v<N>.csv` from `feature_folder`, version 2 by default. Features can also be computed from raw data in R with `ifcb_extract_features()`, which produces version 4. In that case, set `feature_tag = "fea"` there and `fea_v = 4` in `ifcb_psd()`, and re-derive `start_fit` and the flag thresholds, since the values used below only apply to version 2 (see `?ifcb_psd`). Before running the PSD quality check, ensure the necessary Python environment is set up and activated:
 
 ```{r, eval=FALSE}
 # Define path to virtual environment

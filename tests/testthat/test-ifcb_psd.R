@@ -130,9 +130,9 @@ test_that("psd_flag_args keeps only the thresholds that were set", {
   # get_flags() compare against None and fail.
   expect_length(psd_flag_args(), 0)
 
-  args <- psd_flag_args(bubbles = 150, incomplete = c(1500, 3), humidity = 70)
+  args <- psd_flag_args(bubbles = 150, incomplete = c(1500, 2.99), humidity = 70)
   expect_named(args, c("bubbles", "incomplete", "humidity"))
-  expect_identical(args$incomplete, c(1500L, 3L))
+  expect_identical(args$incomplete, c(1500, 2.99))
   expect_identical(args$humidity, 70)
 })
 

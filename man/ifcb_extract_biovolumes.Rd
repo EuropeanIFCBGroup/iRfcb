@@ -9,7 +9,6 @@ ifcb_extract_biovolumes(
   class_files = NULL,
   custom_images = NULL,
   custom_classes = NULL,
-  custom_cell_counts = NULL,
   class2use_file = NULL,
   micron_factor = 1/3.4,
   diatom_class = "Bacillariophyceae",
@@ -29,7 +28,8 @@ ifcb_extract_biovolumes(
   verbose = TRUE,
   mat_folder = deprecated(),
   mat_files = deprecated(),
-  mat_recursive = deprecated()
+  mat_recursive = deprecated(),
+  custom_cell_counts = NULL
 )
 }
 \arguments{
@@ -48,14 +48,6 @@ These filenames should match the \code{roi_number} assignment in the \code{featu
 used as a substitute for classification files.}
 
 \item{custom_classes}{(Optional) A character vector of corresponding class labels for \code{custom_images}.}
-
-\item{custom_cell_counts}{(Optional) An integer vector of raw per-ROI chain counts
-corresponding to \code{custom_images} by position, as produced by the diatom chain
-counter (the \code{cell_count} data in \code{.mat}/\code{.h5}/\code{.csv} classification files).
-Sentinel values (\code{-1} for ROIs the counter skipped, \code{0} where it found no
-cells) and \code{NA} (no chain-count data for that ROI) are allowed and resolved
-exactly as when reading \code{class_files}; see \code{single_cell_values}. Requires
-\code{use_cell_counts = TRUE}. Default: NULL.}
 
 \item{class2use_file}{(Optional) A character string specifying the path to the file containing the \code{class2use} variable. Only required for manual results (default: NULL).}
 
@@ -141,6 +133,14 @@ Use \code{class_files} instead.}
 
 \item{mat_recursive}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 Use \code{class_recursive} instead.}
+
+\item{custom_cell_counts}{(Optional) An integer vector of raw per-ROI chain counts
+corresponding to \code{custom_images} by position, as produced by the diatom chain
+counter (the \code{cell_count} data in \code{.mat}/\code{.h5}/\code{.csv} classification files).
+Sentinel values (\code{-1} for ROIs the counter skipped, \code{0} where it found no
+cells) and \code{NA} (no chain-count data for that ROI) are allowed and resolved
+exactly as when reading \code{class_files}; see \code{single_cell_values}. Requires
+\code{use_cell_counts = TRUE}. Default: NULL.}
 }
 \value{
 A data frame containing:
@@ -167,9 +167,9 @@ depending on whether the class is identified as a diatom.
 \item \strong{Classification Data Handling:}
 \itemize{
 \item If \code{class_files} is provided, the function reads class annotations from \code{.mat}, \code{.h5}, or \code{.csv} files.
-\item If \code{custom_images} and \code{custom_classes} are supplied, they override classification file data (e.g. data from a CNN model).
+\item If \code{custom_images} and \code{custom_classes} are supplied, they are used in place of classification files (e.g. results from a CNN model).
 Chain counts can then be supplied per image via \code{custom_cell_counts} to use \code{use_cell_counts = TRUE}.
-\item If both \code{class_files} and \code{custom_images/custom_classes} are given, \code{class_files} takes precedence.
+\item If both \code{class_files} and \code{custom_images/custom_classes} are given, \code{class_files} takes precedence and the custom classification is ignored, with a warning.
 }
 \item \strong{MAT File Processing:}
 \itemize{

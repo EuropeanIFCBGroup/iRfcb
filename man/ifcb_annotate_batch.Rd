@@ -28,7 +28,7 @@ ifcb_annotate_batch(
 
 \item{class2use_file}{A character string specifying the path to the \code{.mat} file containing class names and corresponding indices.}
 
-\item{manual_output}{A character string specifying the path to the folder where updated or newly created \code{.mat} classlist files will be saved. If not provided, the \code{manual_folder} path will be used by default.}
+\item{manual_output}{A character string specifying the path to the folder where updated or newly created \code{.mat} classlist files will be saved. If not provided, existing files are updated where they are found and new files are created in \code{manual_folder}.}
 
 \item{manual_recursive}{A logical value indicating whether to search recursively within \code{manual_folder} for \code{.mat} files. Default is \code{FALSE}.}
 
@@ -44,8 +44,8 @@ rename applies to this function only, and is not a package-wide rename:
 \code{adc_folder}.}
 }
 \value{
-The function does not return a value. It creates or updates \code{.mat} files in the \code{manual_folder} to
-reflect the specified annotations.
+The function does not return a value. It creates or updates \code{.mat} files in \code{manual_output}
+(or \code{manual_folder}, if \code{manual_output} is not provided) to reflect the specified annotations.
 }
 \description{
 This function creates or updates manual \code{.mat} classlist files with a user specified class in batch,
@@ -59,6 +59,9 @@ If an image belongs to a sample that already has a corresponding manual \code{.m
 the function updates the class IDs for the specified regions of interest (ROIs) in that file.
 If no manual file exists for the sample, the function creates a new one based on the sample's ADC data,
 assigning unclassified IDs to all ROIs initially, then applying the specified class to the relevant ROIs.
+
+The function assigns one class per call. If \code{manual_output} already holds a file for a sample, that file is
+updated, so annotations from earlier calls are kept.
 
 The class parameter can be provided as either a string (class name) or an integer (class index).
 If a string is provided, the function will attempt to match it to one of the available
