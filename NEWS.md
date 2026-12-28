@@ -1,4 +1,4 @@
-# iRfcb (development version)
+# iRfcb 0.11.0
 
 ## New features
 
@@ -15,7 +15,7 @@
 * `ifcb_extract_biovolumes()` and `ifcb_summarize_biovolumes()` now use `class_files` when both `class_files` and `custom_images`/`custom_classes` are supplied, as the documentation and the warning have always said. Previously the custom classification was used instead.
 * `ifcb_get_ferrybox_data()` now returns one row per input timestamp. Repeated timestamps, and timestamps rounding to the same minute, were previously collapsed into a single row, so the result no longer lined up with the input.
 * `ifcb_summarize_png_metadata()` now joins feature files of any version. Only `_fea_v2.csv` files were matched, so features from `_fea_v4.csv` or `_features_v4.csv` files were returned as `NA`.
-* `ifcb_download_dashboard_data()` now retries a failed download once per attempt. A single failure in a batch previously used up several attempts at once, and slept between each, so `max_retries` was rarely honoured.
+* `ifcb_download_dashboard_data()` now retries a failed download once per attempt. A single failure in a batch previously used up several attempts at once, and slept between each, so `max_retries` was rarely honored.
 * `ifcb_psd()` now runs with its default arguments. Flag thresholds left at `NULL` were passed on to Python, where the comparison failed, and `plot_folder` failed when no sample was flagged.
 * `ifcb_annotate_batch()` now creates manual files for new samples when `manual_output` differs from `manual_folder`, and updates files found in subfolders with `manual_recursive = TRUE`. Both previously stopped with "Manual file not found".
 * `ifcb_read_summary()` no longer depends on `use_python` for the orientation of the class matrices. `use_python = TRUE` failed when the file was read by the native reader after all, for a summary supplied as a list, for a summary holding several samples, and with `biovolume = TRUE`.
