@@ -104,7 +104,7 @@ gps_data <- ifcb_read_hdr_data("data/data/",
 
 ### Summarize Counts, Biovolumes and Carbon Content from Manually Annotated IFCB Data
 
-You can also apply this process to automatically classified data by setting the `mat_files` parameter to point to your `class` folder, and setting `class2use_file` to `NULL`.
+You can also apply this process to automatically classified data by setting the `class_files` parameter to point to your `class` folder, and setting `class2use_file` to `NULL`.
 
 ```{r}
 # Summarize biovolume data using IFCB data from manual data folder

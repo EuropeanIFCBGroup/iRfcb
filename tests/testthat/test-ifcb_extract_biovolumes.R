@@ -610,6 +610,7 @@ test_that("a missing cell_count inside a chain-counted file warns in ifcb_extrac
 })
 
 test_that("class_files take precedence over custom_images and custom_classes", {
+  skip_if_not_installed("mockery")
   temp_dir <- tempfile("ifcb_biovolume_precedence")
   on.exit(unlink(temp_dir, recursive = TRUE), add = TRUE)
   unzip(test_path("test_data/test_data.zip"), exdir = temp_dir)
@@ -641,6 +642,7 @@ test_that("class_files take precedence over custom_images and custom_classes", {
 })
 
 test_that("ifcb_extract_biovolumes rejects two feature versions for one sample", {
+  skip_if_not_installed("mockery")
   feature_dir <- tempfile("ifcb_biovolume_versions_")
   dir.create(feature_dir)
   on.exit(unlink(feature_dir, recursive = TRUE), add = TRUE)

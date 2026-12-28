@@ -16,7 +16,9 @@ ifcb_summarize_png_metadata(
 
 \item{feature_folder}{Character. The file path to the folder containing the feature files (optional).}
 
-\item{feature_version}{Optional numeric or character version to filter feature files by (e.g. 2 for "_v2"). Default is NULL (no filtering).}
+\item{feature_version}{Optional numeric or character version to filter feature files by (e.g. 2 for "_v2"). Default is NULL (no filtering).
+A sample with more than one feature file (e.g. both \verb{_fea_v2.csv} and \verb{_fea_v4.csv}) is an error, since its images would be returned twice;
+set \code{feature_version} to select one.}
 
 \item{hdr_folder}{Character. The file path to the folder containing the header files (optional).}
 }

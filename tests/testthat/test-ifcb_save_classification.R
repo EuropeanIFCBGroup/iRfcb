@@ -24,6 +24,7 @@ test_that("ifcb_save_classification errors on invalid format", {
 # ── Unit test: error when no PNGs extracted ───────────────────────────────────
 
 test_that("ifcb_save_classification errors when no PNGs are extracted", {
+  skip_if_not_installed("mockery")
   fake_roi <- tempfile(fileext = ".roi")
   file.create(fake_roi)
   on.exit(unlink(fake_roi), add = TRUE)
@@ -86,6 +87,7 @@ test_that("HDF5 round-trip: write mock scores, read back and verify", {
 # ── Unit test: CSV output with mocked Gradio API ─────────────────────────────
 
 test_that("ifcb_save_classification writes valid CSV with mocked API", {
+  skip_if_not_installed("mockery")
   fake_roi <- tempfile(fileext = ".roi")
   file.create(fake_roi)
   out_dir <- file.path(tempdir(), "csv_test_output")
@@ -156,6 +158,7 @@ test_that("ifcb_save_classification writes valid CSV with mocked API", {
 # ── Unit test: CSV threshold-applied class becomes unclassified ───────────────
 
 test_that("ifcb_save_classification marks below-threshold predictions as unclassified in CSV", {
+  skip_if_not_installed("mockery")
   fake_roi <- tempfile(fileext = ".roi")
   file.create(fake_roi)
   out_dir <- file.path(tempdir(), "csv_threshold_test")
@@ -204,6 +207,7 @@ test_that("ifcb_save_classification marks below-threshold predictions as unclass
 # ── Unit test: HDF5 output with mocked Gradio API ────────────────────────────
 
 test_that("ifcb_save_classification writes valid HDF5 with mocked API", {
+  skip_if_not_installed("mockery")
   skip_if_not_installed("hdf5r")
 
   fake_roi <- tempfile(fileext = ".roi")
@@ -291,6 +295,7 @@ test_that("ifcb_save_classification writes valid HDF5 with mocked API", {
 # ── Unit test: MAT output with mocked Gradio API ─────────────────────────────
 
 test_that("ifcb_save_classification writes valid MAT file with mocked API", {
+  skip_if_not_installed("mockery")
   skip_on_cran()
   skip_if_not_installed("R.matlab") # R.matlab readMat used as an independent cross-check below
 
@@ -380,6 +385,7 @@ test_that("ifcb_save_classification writes valid MAT file with mocked API", {
 # ── Unit test: output directory is created ────────────────────────────────────
 
 test_that("ifcb_save_classification creates output directory if missing", {
+  skip_if_not_installed("mockery")
   fake_roi <- tempfile(fileext = ".roi")
   file.create(fake_roi)
   out_dir <- file.path(tempdir(), "nested", "new", "dir")

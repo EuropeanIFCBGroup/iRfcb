@@ -11,7 +11,6 @@ ifcb_summarize_biovolumes(
   hdr_folder = NULL,
   custom_images = NULL,
   custom_classes = NULL,
-  custom_cell_counts = NULL,
   micron_factor = 1/3.4,
   diatom_class = "Bacillariophyceae",
   diatom_include = NULL,
@@ -30,7 +29,8 @@ ifcb_summarize_biovolumes(
   verbose = TRUE,
   mat_folder = deprecated(),
   mat_files = deprecated(),
-  mat_recursive = deprecated()
+  mat_recursive = deprecated(),
+  custom_cell_counts = NULL
 )
 }
 \arguments{
@@ -53,12 +53,6 @@ These filenames should match the \code{roi_number} assignment in the \code{featu
 used as a substitute for classification files.}
 
 \item{custom_classes}{(Optional) A character vector of corresponding class labels for \code{custom_images}.}
-
-\item{custom_cell_counts}{(Optional) An integer vector of raw per-ROI chain counts
-corresponding to \code{custom_images} by position, as produced by the diatom chain counter
-(the \code{cell_count} data in \code{.mat}/\code{.h5}/\code{.csv} classification files). Sentinel values
-(\code{-1}, \code{0}) and \code{NA} are allowed and resolved exactly as when reading \code{class_files}.
-Requires \code{use_cell_counts = TRUE}. Passed to \code{ifcb_extract_biovolumes}. Default: NULL.}
 
 \item{micron_factor}{Conversion factor from microns per pixel (default: 1/3.4).}
 
@@ -139,6 +133,12 @@ Use \code{class_files} instead.}
 
 \item{mat_recursive}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 Use \code{class_recursive} instead.}
+
+\item{custom_cell_counts}{(Optional) An integer vector of raw per-ROI chain counts
+corresponding to \code{custom_images} by position, as produced by the diatom chain counter
+(the \code{cell_count} data in \code{.mat}/\code{.h5}/\code{.csv} classification files). Sentinel values
+(\code{-1}, \code{0}) and \code{NA} are allowed and resolved exactly as when reading \code{class_files}.
+Requires \code{use_cell_counts = TRUE}. Passed to \code{ifcb_extract_biovolumes}. Default: NULL.}
 }
 \value{
 A data frame summarizing aggregated biovolume and carbon content per class per sample.
@@ -172,7 +172,7 @@ of biovolume and carbon content without requiring classification or manual annot
 Biovolumes are converted to carbon according to Menden-Deuer and Lessard 2000
 for individual regions of interest (ROI), applying different conversion factors to diatoms and
 non-diatom protists. The diatom relationship is selected with \code{diatom_equation}
-(\code{"large"}, the default, or \code{"all"}). If provided, the function also incorporates sample volume
+(\code{"large"}, the default, \code{"all"} or \code{"auto"}). If provided, the function also incorporates sample volume
 data from HDR files to compute biovolume and carbon content per liter of sample.
 
 If \code{use_python = TRUE}, the function tries to read the \code{.mat} file using \code{ifcb_read_mat()}, which relies on \code{SciPy}.

@@ -8,6 +8,7 @@
 #'
 #' @param hdr_file A character vector specifying the path(s) to one or more .hdr files or URLs.
 #' @param hdrOnly_flag An optional flag indicating whether to skip ADC file estimation (default is FALSE).
+#'   The header values are also used when the ADC file is empty, as for a sample that never triggered.
 #' @param flowrate Milliliters per minute for syringe pump (default is 0.25).
 #' @return A numeric vector containing the estimated sample volume analyzed for each header file.
 #'

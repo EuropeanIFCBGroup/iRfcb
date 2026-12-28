@@ -1,9 +1,8 @@
-# iRfcb (development version)
+# iRfcb 0.11.0
 
 ## New features
 
 * `ifcb_extract_biovolumes()` and `ifcb_summarize_biovolumes()` gain a `custom_cell_counts` argument, so `use_cell_counts = TRUE` (and with it `carbon_conversion = "cell"`) now works with `custom_images`/`custom_classes`, which previously could not use chain-count abundance or per-cell carbon at all. The counts are matched to `custom_images` by position and follow the same semantics as counts read from classification files, including `NA` marking a ROI without chain-count data, which makes the affected sample's `cell_counts` `NA` rather than a silent partial sum. Invalid input (wrong length, all-`NA`, counts without `custom_images` or without `use_cell_counts = TRUE`) fails with an error saying what to change.
-
 * The SHARK column template (`ifcb_get_shark_colnames()` and `ifcb_get_shark_example()`) gains a `COUNT_UNIT` column after `IMAGE_COUNT`, giving the unit `COUNT` and `ABUND` are reported in, such as `cell`, `chain`, `colony`, `filament` or `coenobium`. The column is optional and is not part of the `minimal = TRUE` template.
 
 ## Minor improvements and fixes
@@ -14,10 +13,10 @@
 * `ifcb_merge_manual()` no longer relabels annotations when `skip_class` is used. Dropping the skipped classes shifted the index of every class after them, so ROIs in the additions files ended up under the wrong class. ROIs annotated with a skipped class are now left unannotated (`NaN`), unless the class also exists in the base set.
 * `ifcb_extract_biovolumes()` and `ifcb_summarize_biovolumes()` now use `class_files` when both `class_files` and `custom_images`/`custom_classes` are supplied, as the documentation and the warning have always said. Previously the custom classification was used instead.
 * `ifcb_get_ferrybox_data()` now returns one row per input timestamp. Repeated timestamps, and timestamps rounding to the same minute, were previously collapsed into a single row, so the result no longer lined up with the input.
-* `ifcb_summarize_png_metadata()` now joins feature files of any version. Only `_fea_v2.csv` files were matched, so features from `_fea_v4.csv` or `_features_v4.csv` files were returned as `NA`.
-* `ifcb_download_dashboard_data()` now retries a failed download once per attempt. A single failure in a batch previously used up several attempts at once, and slept between each, so `max_retries` was rarely honoured.
-* `ifcb_psd()` now runs with its default arguments. Flag thresholds left at `NULL` were passed on to Python, where the comparison failed, and `plot_folder` failed when no sample was flagged.
-* `ifcb_annotate_batch()` now creates manual files for new samples when `manual_output` differs from `manual_folder`, and updates files found in subfolders with `manual_recursive = TRUE`. Both previously stopped with "Manual file not found".
+* `ifcb_summarize_png_metadata()` now joins feature files of any version. Only `_fea_v2.csv` files were matched, so features from `_fea_v4.csv` or `_features_v4.csv` files were returned as `NA`. It stops when a sample has more than one feature file, since its images would be returned twice; set `feature_version` to select one.
+* `ifcb_download_dashboard_data()` now retries a failed download once per attempt. A single failure in a batch previously used up several attempts at once, and slept between each, so `max_retries` was rarely honored. Files that fail after a redirect, such as from `http://` to `https://`, are now also retried and reported; previously the function could keep running without end.
+* `ifcb_psd()` now runs with its default arguments. Flag thresholds left at `NULL` were passed on to Python, where the comparison failed, and `plot_folder` failed when no sample was flagged. Thresholds with decimals are no longer rounded down in the flags saved with `save_data = TRUE`.
+* `ifcb_annotate_batch()` now creates manual files for new samples when `manual_output` differs from `manual_folder`, and updates files found in subfolders with `manual_recursive = TRUE`. Both previously stopped with "Manual file not found". Files in subfolders are updated where they are, unless a separate `manual_output` is supplied. A file already in a separate `manual_output` is now updated rather than recreated from `manual_folder`, which discarded the annotations from earlier calls.
 * `ifcb_read_summary()` no longer depends on `use_python` for the orientation of the class matrices. `use_python = TRUE` failed when the file was read by the native reader after all, for a summary supplied as a list, for a summary holding several samples, and with `biovolume = TRUE`.
 * `ifcb_volume_analyzed()` now accepts URLs to `.hdr` files, as documented. They were rejected as missing files.
 * `ifcb_summarize_png_counts()` no longer fails when only some samples have a header file in `hdr_folder`, or when a class folder holds no images. The `time` column is now an `hms` value whether or not `hdr_folder` is supplied; with `hdr_folder` it used to be a character string.

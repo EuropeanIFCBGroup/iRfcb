@@ -26,7 +26,7 @@ ifcb_get_runtime <- function(hdr_file) {
     text_content <- rawToChar(response$content)
 
     # Read lines from the character string
-    t <- strsplit(text_content, "\r\n")[[1]]
+    t <- strsplit(text_content, "\r?\n")[[1]]
   } else {
     t <- readLines(hdr_file, warn = FALSE)
   }

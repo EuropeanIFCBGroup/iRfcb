@@ -1,7 +1,7 @@
 Type: Package
 Package: iRfcb
 Title: Tools for Managing Imaging FlowCytobot (IFCB) Data
-Version: 0.10.0.9000
+Version: 0.11.0
 Authors@R: c(
     person("Anders", "Torstensson", email = "anders.torstensson@smhi.se", role = c("aut", "cre"),
            comment = c("Swedish Meteorological and Hydrological Institute", ORCID = "0000-0002-8283-656X")),
@@ -70,5 +70,5 @@ Note: This package includes code from https://github.com/kudelalab/PSD by
     kudelalab licensed under the MIT License.
 Roxygen: list(markdown = TRUE)
 Config/Needs/website: rmarkdown
-VignetteBuilder: knitr
+VignetteBuilder: knitr, rmarkdown
 Config/roxygen2/version: 8.0.0

@@ -83,4 +83,12 @@ test_that("ifcb_summarize_png_metadata joins feature files of any version", {
     result <- ifcb_summarize_png_metadata(png_folder, feature_folder = version_folder)
     expect_equal(result$Biovolume, expected$Biovolume)
   }
+
+  # Two versions of the same sample would return its images twice
+  file.copy(v2_file, version_folder)
+  expect_error(ifcb_summarize_png_metadata(png_folder, feature_folder = version_folder),
+               "more than one feature file")
+  result <- ifcb_summarize_png_metadata(png_folder, feature_folder = version_folder,
+                                        feature_version = 4)
+  expect_equal(nrow(result), nrow(expected))
 })

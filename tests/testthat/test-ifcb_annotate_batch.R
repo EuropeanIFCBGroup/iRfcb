@@ -201,3 +201,51 @@ test_that("ifcb_annotate_batch skips a sample whose ADC file is empty", {
   )
   expect_length(list.files(file.path(base, "manual")), 0)
 })
+
+test_that("ifcb_annotate_batch keeps annotations from earlier calls", {
+  base <- tempfile("annotate_batch_repeat_")
+  manual_folder <- file.path(base, "manual")
+  sub_folder <- file.path(manual_folder, "2022")
+  manual_output <- file.path(base, "output")
+  dir.create(sub_folder, recursive = TRUE)
+  on.exit(unlink(base, recursive = TRUE), add = TRUE)
+
+  sample <- "D20220522T003051_IFCB134"
+  unzip(test_path("test_data/test_data.zip"),
+        files = c("test_data/config/class2use.mat",
+                  paste0("test_data/data/", sample, ".adc")),
+        exdir = base, junkpaths = TRUE)
+
+  annotate <- function(roi, ...) {
+    ifcb_annotate_batch(png_images = sprintf("%s_%05d.png", sample, roi),
+                        class = "Nodularia_spumigena",
+                        manual_folder = manual_folder,
+                        adc_files = file.path(base, paste0(sample, ".adc")),
+                        class2use_file = file.path(base, "class2use.mat"), ...)
+  }
+  classes <- function(folder) {
+    ifcb_get_mat_variable(file.path(folder, paste0(sample, ".mat")), "classlist")[2:3, 2]
+  }
+
+  # A new sample with a separate output folder
+  annotate(2, manual_output = manual_output)
+  annotate(3, manual_output = manual_output)
+  expect_equal(classes(manual_output), c(10, 10))
+
+  # An existing file in a subfolder is updated where it is, without a second copy
+  unzip(test_path("test_data/test_data.zip"),
+        files = paste0("test_data/manual/", sample, ".mat"),
+        exdir = sub_folder, junkpaths = TRUE)
+  annotate(2, manual_recursive = TRUE)
+  annotate(3, manual_recursive = TRUE)
+  expect_equal(classes(sub_folder), c(10, 10))
+  expect_equal(list.files(manual_folder, recursive = TRUE),
+               file.path("2022", paste0(sample, ".mat")))
+
+  # With several copies, the one directly in `manual_folder` is updated
+  unzip(test_path("test_data/test_data.zip"),
+        files = paste0("test_data/manual/", sample, ".mat"),
+        exdir = manual_folder, junkpaths = TRUE)
+  expect_warning(annotate(2, manual_recursive = TRUE), "More than one manual file")
+  expect_equal(classes(manual_folder), c(10, 5))
+})

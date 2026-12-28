@@ -20,11 +20,6 @@ utils::globalVariables(c("biovolume_um3", "carbon_pg", "counts", "classifier", "
 #'        These filenames should match the `roi_number` assignment in the `feature_files` and can be
 #'        used as a substitute for classification files.
 #' @param custom_classes (Optional) A character vector of corresponding class labels for `custom_images`.
-#' @param custom_cell_counts (Optional) An integer vector of raw per-ROI chain counts
-#'   corresponding to `custom_images` by position, as produced by the diatom chain counter
-#'   (the `cell_count` data in `.mat`/`.h5`/`.csv` classification files). Sentinel values
-#'   (`-1`, `0`) and `NA` are allowed and resolved exactly as when reading `class_files`.
-#'   Requires `use_cell_counts = TRUE`. Passed to \code{ifcb_extract_biovolumes}. Default: NULL.
 #' @param micron_factor Conversion factor from microns per pixel (default: 1/3.4).
 #' @param diatom_class A character vector of diatom class names in the World Register of Marine Species (WoRMS). Default is "Bacillariophyceae".
 #' @param diatom_include Optional character vector of class names that should always be treated as diatoms,
@@ -86,6 +81,11 @@ utils::globalVariables(c("biovolume_um3", "carbon_pg", "counts", "classifier", "
 #'    Use \code{class_files} instead.
 #' @param mat_recursive `r lifecycle::badge("deprecated")`
 #'    Use \code{class_recursive} instead.
+#' @param custom_cell_counts (Optional) An integer vector of raw per-ROI chain counts
+#'   corresponding to `custom_images` by position, as produced by the diatom chain counter
+#'   (the `cell_count` data in `.mat`/`.h5`/`.csv` classification files). Sentinel values
+#'   (`-1`, `0`) and `NA` are allowed and resolved exactly as when reading `class_files`.
+#'   Requires `use_cell_counts = TRUE`. Passed to \code{ifcb_extract_biovolumes}. Default: NULL.
 #'
 #' @return A data frame summarizing aggregated biovolume and carbon content per class per sample.
 #'   Columns include 'sample', 'classifier', 'class', 'biovolume_mm3', 'carbon_ug', 'ml_analyzed',
@@ -111,7 +111,7 @@ utils::globalVariables(c("biovolume_um3", "carbon_pg", "counts", "classifier", "
 #' Biovolumes are converted to carbon according to Menden-Deuer and Lessard 2000
 #' for individual regions of interest (ROI), applying different conversion factors to diatoms and
 #' non-diatom protists. The diatom relationship is selected with `diatom_equation`
-#' (`"large"`, the default, or `"all"`). If provided, the function also incorporates sample volume
+#' (`"large"`, the default, `"all"` or `"auto"`). If provided, the function also incorporates sample volume
 #' data from HDR files to compute biovolume and carbon content per liter of sample.
 #'
 #' If `use_python = TRUE`, the function tries to read the `.mat` file using `ifcb_read_mat()`, which relies on `SciPy`.
@@ -146,7 +146,6 @@ utils::globalVariables(c("biovolume_um3", "carbon_pg", "counts", "classifier", "
 #' @export
 ifcb_summarize_biovolumes <- function(feature_folder, class_files = NULL, class2use_file = NULL,
                                       hdr_folder = NULL, custom_images = NULL, custom_classes = NULL,
-                                      custom_cell_counts = NULL,
                                       micron_factor = 1 / 3.4, diatom_class = "Bacillariophyceae", diatom_include = NULL,
                                       marine_only = FALSE, diatom_equation = c("large", "all", "auto"),
                                       threshold = "opt", feature_recursive = TRUE,
@@ -154,7 +153,8 @@ ifcb_summarize_biovolumes <- function(feature_folder, class_files = NULL, class2
                                       feature_version = NULL, use_cell_counts = FALSE,
                                       single_cell_values = c(-1, 0), carbon_conversion = c("roi", "cell"),
                                       use_python = FALSE, verbose = TRUE,
-                                      mat_folder = deprecated(), mat_files = deprecated(), mat_recursive = deprecated()) {
+                                      mat_folder = deprecated(), mat_files = deprecated(), mat_recursive = deprecated(),
+                                      custom_cell_counts = NULL) {
 
   # Validate here as well as in ifcb_extract_biovolumes(), so the error names
   # the function the user actually called.

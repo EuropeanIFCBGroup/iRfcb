@@ -145,6 +145,7 @@ test_that("ifcb_read_summary handles lists correctly", {
 unlink(exdir)
 
 test_that("use_python = TRUE gives the native result when scipy is unavailable", {
+  skip_if_not_installed("mockery")
   # The count matrix used to be transposed whenever use_python was TRUE, even
   # when the file had been read by the native reader after all.
   mockery::stub(ifcb_read_summary, "scipy_available", FALSE)

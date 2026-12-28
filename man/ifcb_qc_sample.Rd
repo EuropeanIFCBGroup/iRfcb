@@ -25,7 +25,7 @@ When \code{data_folder} is supplied, bare sample names are resolved against it.}
 \item{data_folder}{Optional directory in which to locate the triplet files
 when \code{sample} is given as bare sample names. Searched recursively.}
 
-\item{max_ml}{Optional fixed upper bound (in millilitres) for a plausible
+\item{max_ml}{Optional fixed upper bound (in milliliters) for a plausible
 analyzed volume, applied to every sample. Default \code{NULL} derives the ceiling
 per sample from the header syringe volume (\code{SyringeSampleVolume}, falling
 back to \code{syringeSize}, then the 5 mL IFCB standard when neither is present
@@ -55,7 +55,7 @@ the instrument) for the header's \code{temperature}. Samples above it are
 flagged in the advisory \code{temperature_high} column. Default \code{NULL} disables
 the check.}
 
-\item{flowrate}{Syringe flow rate (millilitres per minute) passed to
+\item{flowrate}{Syringe flow rate (milliliters per minute) passed to
 \code{\link[=ifcb_volume_analyzed]{ifcb_volume_analyzed()}}. Default \code{0.25}.}
 }
 \value{
@@ -72,7 +72,7 @@ base name: a header (\code{.hdr}), an ADC table (\code{.adc}), and the raw image
 \details{
 The checks build directly on the package's existing readers
 (\code{\link[=ifcb_read_hdr_data]{ifcb_read_hdr_data()}}, \code{read_adc_columns()}, \code{\link[=ifcb_volume_analyzed]{ifcb_volume_analyzed()}})
-cover four areas:
+and cover six areas:
 
 \describe{
 \item{Triplet completeness}{Whether all of \code{.hdr}, \code{.adc}, and \code{.roi} are

@@ -9,7 +9,7 @@
 #' @param manual_folder A character string specifying the path to the folder containing the manual `.mat` classlist files.
 #' @param adc_files A character string specifying the path to the folder containing the raw data, organized in subfolders by year (YYYY) and date (DYYYYMMDD), or a vector with full paths to the `.adc` files. Each ADC file is used to determine the number of regions of interest (ROIs) for each sample when creating new manual `.mat` files.
 #' @param class2use_file A character string specifying the path to the `.mat` file containing class names and corresponding indices.
-#' @param manual_output A character string specifying the path to the folder where updated or newly created `.mat` classlist files will be saved. If not provided, the `manual_folder` path will be used by default.
+#' @param manual_output A character string specifying the path to the folder where updated or newly created `.mat` classlist files will be saved. If not provided, existing files are updated where they are found and new files are created in `manual_folder`.
 #' @param manual_recursive A logical value indicating whether to search recursively within `manual_folder` for `.mat` files. Default is `FALSE`.
 #' @param unclassified_id An integer specifying the class ID to use for unclassified regions of interest (ROIs) when creating new manual `.mat` files. Default is `1`.
 #' @param do_compression A logical value indicating whether to compress the .mat file. Default is TRUE.
@@ -28,14 +28,17 @@
 #' If no manual file exists for the sample, the function creates a new one based on the sample's ADC data,
 #' assigning unclassified IDs to all ROIs initially, then applying the specified class to the relevant ROIs.
 #'
+#' The function assigns one class per call. If `manual_output` already holds a file for a sample, that file is
+#' updated, so annotations from earlier calls are kept.
+#'
 #' The class parameter can be provided as either a string (class name) or an integer (class index).
 #' If a string is provided, the function will attempt to match it to one of the available
 #' classes in `class2use_file`. If no match is found, an error is thrown.
 #'
 #' The function assumes that the ADC files are organized in subfolders by year (YYYY) and date (DYYYYMMDD) within `adc_files`.
 #'
-#' @return The function does not return a value. It creates or updates `.mat` files in the `manual_folder` to
-#' reflect the specified annotations.
+#' @return The function does not return a value. It creates or updates `.mat` files in `manual_output`
+#' (or `manual_folder`, if `manual_output` is not provided) to reflect the specified annotations.
 #'
 #' @seealso \code{\link{ifcb_correct_annotation}}, \code{\link{ifcb_create_manual_file}}
 #'
@@ -88,8 +91,12 @@ ifcb_annotate_batch <- function(png_images, class, manual_folder, adc_files, cla
     adc_files <- adc_folder
   }
 
-  # Write files directly to manual_folder if no other folder has been specified
-  if (is.null(manual_output)) {
+  # Without a separate output folder, existing files are updated where they are
+  # found and new files are created in manual_folder
+  update_in_place <- is.null(manual_output) ||
+    normalizePath(manual_output, mustWork = FALSE) == normalizePath(manual_folder, mustWork = FALSE)
+
+  if (update_in_place) {
     manual_output <- manual_folder
   }
 
@@ -125,14 +132,30 @@ ifcb_annotate_batch <- function(png_images, class, manual_folder, adc_files, cla
     # Filter the annotations for the current sample
     annotations_sample <- dplyr::filter(annotations, sample == sample_name)
 
-    # Check if this sample already has a corresponding manual file
-    if (sample_name %in% manual_sample) {
-      # Correct the existing manual file, in the folder it was found in: with
-      # `manual_recursive` that can be a subfolder of `manual_folder`.
-      existing_file <- manualfiles[manual_sample == sample_name][1]
+    output_file <- file.path(manual_output, paste0(sample_name, ".mat"))
 
+    # A file already in a separate output folder holds the annotations from
+    # earlier calls, so continue from that one
+    if (!update_in_place && file.exists(output_file)) {
+      existing_file <- output_file
+    } else {
+      existing_file <- manualfiles[manual_sample == sample_name]
+    }
+
+    if (length(existing_file) > 1) {
+      # Prefer the file directly in `manual_folder` over copies in subfolders
+      top_file <- file.path(manual_folder, paste0(sample_name, ".mat"))
+      existing_file <- if (file.exists(top_file)) top_file else existing_file[1]
+
+      cli_warn("More than one manual file found for sample {.val {sample_name}}, will continue with {.file {existing_file}}.")
+    }
+
+    # Check if this sample already has a corresponding manual file
+    if (length(existing_file) == 1) {
+      # Correct the existing manual file. With `manual_recursive` it can be in
+      # a subfolder of `manual_folder`, and is then updated there.
       ifcb_correct_annotation(dirname(existing_file),
-                              manual_output,
+                              if (update_in_place) dirname(existing_file) else manual_output,
                               annotations_sample$image_filename,
                               as.integer(class),
                               do_compression = do_compression)
@@ -174,7 +197,7 @@ ifcb_annotate_batch <- function(png_images, class, manual_folder, adc_files, cla
       # Create an unclassifed manual file
       ifcb_create_manual_file(roi_length = as.integer(rois),
                               class2use = as.character(class2use),
-                              output_file = file.path(manual_output, paste0(sample_name, ".mat")),
+                              output_file = output_file,
                               classlist = as.integer(unclassified_id),
                               do_compression = do_compression)
 
